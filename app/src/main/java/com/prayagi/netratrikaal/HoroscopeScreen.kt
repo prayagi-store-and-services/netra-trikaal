@@ -33,7 +33,7 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private class HoroscopeData(val moonRashi: Int, val name: String, val cards: List<HoroscopeCard>, val dasha: String?, val date: String)
+private class HoroscopeData(val moonRashi: Int, val name: String, val cards: List<HoroscopeCard>, val dasha: String?, val date: String, val guidance: List<GuidanceItem>)
 
 /**
  * Horoscope tab: today's reading for the saved profile, in four cards (प्रेम, काम, ऊर्जा, सामाजिक).
@@ -61,9 +61,13 @@ private class HoroscopeData(val moonRashi: Int, val name: String, val cards: Lis
                 val todayMoon = tr.firstOrNull { it.position.graha == Graha.MOON }
                 val tara = todayMoon?.let { Rashifal.taraNumber(natalMoon.nakshatra, it.position.nakshatra) }
                 val cards = horoscopeCardsHi(tr.associate { it.position.graha to it.houseFromMoon }, tara)
+                val place = TrikaalPlaces.load(context)
+                val vday = (Panchang.day(now, place) as? Computation.Available)?.value
+                val tithiNo = vday?.tithis?.firstOrNull { it.contains(now) }?.number
+                val guidance = Guidance.compute(vday, tithiNo, tara, natalMoon.rashi, place.zone, todayMoon?.position?.nakshatra, tr.associate { it.position.graha to it.houseFromMoon })
                 val cur = currentPeriod(vimshottariDasha(chart), now)
                 val dasha = cur?.let { "चल रही दशा: ${grahaHi(it.first.lord)} महादशा" + (it.second?.let { a -> ", ${grahaHi(a.lord)} अंतर्दशा" } ?: "") }
-                HoroscopeData(natalMoon.rashi, p.name, cards, dasha, LocalDate.now(TrikaalPlaces.load(context).zone).format(DateTimeFormatter.ofPattern("d MMM yyyy")))
+                HoroscopeData(natalMoon.rashi, p.name, cards, dasha, LocalDate.now(place.zone).format(DateTimeFormatter.ofPattern("d MMM yyyy")), guidance)
             } catch (e: Exception) {
                 "सेव की हुई जानकारी पढ़ी नहीं जा सकी। कुंडली टैब में उसे जाँचें।"
             }
@@ -88,6 +92,15 @@ private class HoroscopeData(val moonRashi: Int, val name: String, val cards: Lis
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("$icon  ${c.titleHi}", color = accent, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 2.sp, maxLines = 1)
                             c.lines.forEach { Text(it, fontSize = 15.sp, lineHeight = 22.sp) }
+                        }
+                    }
+                }
+                s.guidance.forEach { g ->
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Palette.night2, contentColor = Color(0xFFFFF4DC)),
+                        border = BorderStroke(1.dp, Color(0xFFF2C14E).copy(alpha = 0.5f))) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(g.titleHi, color = Color(0xFFF2C14E), fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                            Text(g.shown, fontSize = 15.sp, lineHeight = 22.sp)
                         }
                     }
                 }
