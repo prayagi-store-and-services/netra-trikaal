@@ -1,0 +1,17 @@
+Netra Trikaal is a private-by-design Vedic astrology app. Chart calculations run on your phone with a Swiss Ephemeris port (Lahiri ayanamsha, Moshier mode).
+
+What it shows:
+- Live ticker: tithi, Rahu Kaal, muhurat and planet positions
+- Kundli in North or South style, planet positions, Vimshottari dasha and gochar
+- Daily rashifal worked out from the panchang and your own Moon sign, with the rule shown. A section with no vetted basis shows "Unavailable" instead of made-up text
+- Up to 5 profiles, stored only on your phone
+- City search for birth place (GeoNames data, CC BY 4.0)
+
+Privacy:
+- No account, no ads, no analytics, no Firebase or Google Play Services
+- Location is optional and asked with a clear yes or no. Prayagraj is used if you decline
+- The INTERNET permission is used only to read version information. The app does not download or install any APK
+
+Readings follow Vedic principles, not scientific certainty. This is not medical, legal or financial advice.
+
+Source code is under AGPL-3.0. Swiss Ephemeris port by Thomas Mack, original authors Dieter Koch and Alois Treindl, Astrodienst AG.
