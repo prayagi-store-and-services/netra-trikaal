@@ -33,7 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Bottom navigation tabs (new design). Only screens that have real content get a tab. Unbuilt ones (match making, planned features) are hidden until they work. */
-val TRIKAAL_TABS = listOf("Kundli" to "\u2726", "Horoscope" to "\u2609", "Panchang" to "\u25F7", "Settings" to "\u2699")
+val TRIKAAL_TABS = listOf("Kundli" to "\u2726", "Horoscope" to "\u2609", "Panchang" to "\u25F7", "Matching" to "\u2661", "Gemstone" to "\u2727", "Settings" to "\u2699")
 
 private val InsightHm = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
