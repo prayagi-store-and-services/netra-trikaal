@@ -18,7 +18,20 @@ data class TithiSpan(val number: Int, val start: Instant, val end: Instant) {
 }
 data class VedicDate(val samvat: Int, val month: String, val paksha: String, val tithiInPaksha: Int, val tithiName: String, val adhik: Boolean)
 data class VedicDay(val sunrise: Instant, val sunset: Instant, val nextSunrise: Instant, val spans: List<Span>,
-    val tithis: List<TithiSpan>, val date: VedicDate, val weekday: DayOfWeek)
+    val tithis: List<TithiSpan>, val date: VedicDate, val weekday: DayOfWeek, val yogaNumber: Int)
+
+val YOGA_NAMES = listOf(
+    "Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shoola",
+    "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyan",
+    "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti"
+)
+val YOGA_NAMES_HI = listOf(
+    "विष्कम्भ", "प्रीति", "आयुष्मान", "सौभाग्य", "शोभन", "अतिगण्ड", "सुकर्म", "धृति", "शूल",
+    "गण्ड", "वृद्धि", "ध्रुव", "व्याघात", "हर्षण", "वज्र", "सिद्धि", "व्यतीपात", "वरीयान्",
+    "परिघ", "शिव", "सिद्ध", "साध्य", "शुभ", "शुक्ल", "ब्रह्म", "इन्द्र", "वैधृति"
+)
+fun yogaName(n: Int): String = YOGA_NAMES.getOrNull((n - 1) % 27) ?: "Unknown"
+fun yogaNameHi(n: Int): String = YOGA_NAMES_HI.getOrNull((n - 1) % 27) ?: "अज्ञात"
 
 /** Place for all panchang calculation. Set by the owner: Prayagraj. Not a default for anything else. */
 data class PanchangPlace(val label: String, val lat: Double, val lon: Double, val zone: ZoneId)
@@ -85,6 +98,12 @@ object Panchang {
         return if (now >= today) today else riseSet(localMidnight.minusSeconds(86400), place, true)
     }
 
+    fun yogaNumberAt(t: Instant): Int? = sunMoon(t)?.let { sm ->
+        val sum = (sm.first + sm.second) % 360.0
+        val norm = if (sum < 0) sum + 360.0 else sum
+        (norm / (360.0 / 27.0)).toInt() + 1
+    }
+
     fun day(now: Instant, place: PanchangPlace = PRAYAGRAJ): Computation<VedicDay> {
         val sr = sunriseFor(now, place) ?: return Computation.Unavailable("Sunrise unavailable for this place and date")
         val ss = riseSet(sr, place, false) ?: return Computation.Unavailable("Sunset unavailable")
@@ -107,7 +126,8 @@ object Panchang {
             start = end; number = number % 30 + 1
         }
         val date = vedicDate(sr) ?: return Computation.Unavailable("Vikram Samvat date unavailable")
-        return Computation.Available(VedicDay(sr, ss, nsr, spans, tithis, date, wd))
+        val yoga = yogaNumberAt(sr) ?: 1
+        return Computation.Available(VedicDay(sr, ss, nsr, spans, tithis, date, wd, yoga))
     }
 
     private fun sunSignAt(t: Instant): Int? = sunMoon(t)?.let { (it.first / 30).toInt() }
