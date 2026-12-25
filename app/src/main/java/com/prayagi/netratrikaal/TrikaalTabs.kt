@@ -23,6 +23,8 @@ fun TrikaalTabs(place: PanchangPlace, onPlace: (PanchangPlace) -> Unit, onKundli
             2 -> { TrikaalTicker(place); TrikaalPanchangView(place) }
             3 -> { TrikaalMatchingScreen() }
             4 -> { TrikaalGemstoneScreen() }
+            5 -> { TrikaalTarotScreen() }
+            6 -> { TrikaalNumerologyScreen() }
             else -> { TrikaalLocationChoice(place, onPlace); com.prayagi.netratrikaal.update.UpdateCheckCard() }
         }
     }
